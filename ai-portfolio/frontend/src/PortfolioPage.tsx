@@ -59,7 +59,7 @@ function PortfolioNav({ profile, theme, toggle }: { profile: Profile; theme: 'da
   return <header className="portfolio-nav-wrap"><nav className="portfolio-nav" aria-label="Main navigation">
     <a className="portfolio-brand" href="#top" aria-label={`${profile.name} homepage`}><span className="portfolio-monogram">{profile.name.trim().slice(0, 1).toUpperCase()}</span><span>{profile.name.split(' ')[0]}<small>PORTFOLIO</small></span></a>
     <div className="portfolio-nav-links">{navLinks.map((link) => <a key={link.id} href={`#${link.id}`} className={active === link.id ? 'active' : ''} aria-current={active === link.id ? 'location' : undefined}>{link.label}</a>)}</div>
-    <div className="portfolio-nav-right"><button className="theme-toggle" onClick={toggle} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}</button><a className="nav-contact-link" href="#contact">Let’s talk <ArrowUpRight size={14} /></a></div>
+    <div className="portfolio-nav-right"><Link className="nav-contact-link match-nav-link" to="/match">Match a job <ArrowUpRight size={14} /></Link><button className="theme-toggle" onClick={toggle} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}</button><a className="nav-contact-link portfolio-contact-link" href="#contact">Let’s talk <ArrowUpRight size={14} /></a></div>
   </nav></header>;
 }
 function ProjectCard({ project, index, total }: { project: Profile['projects'][number]; index: number; total: number }) {

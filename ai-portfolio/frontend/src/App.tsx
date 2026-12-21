@@ -6,6 +6,7 @@ import PortfolioPage from './PortfolioPage';
 import ChatPage from './chat/ChatPage';
 import { ChatWidget } from './chat/ChatWidget';
 import { ChatProvider } from './chat/useChat';
+import MatchPage from './match/MatchPage';
 
 const navItems = [{ id: 'foundations', label: 'Foundations' }, { id: 'components', label: 'Components' }, { id: 'motion', label: 'Motion' }];
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' };
@@ -71,5 +72,5 @@ function Styleguide() {
 function NotFound() { return <main className="not-found"><span className="eyebrow">PAGE NOT FOUND</span><h1>That path is <GradientText>quiet.</GradientText></h1><Link to="/styleguide">Back to the styleguide <ArrowRight size={15} /></Link></main>; }
 export default function App() {
   const location = useLocation();
-  return <ChatProvider><Routes location={location} key={location.pathname}><Route path="/" element={<PortfolioPage />} /><Route path="/styleguide" element={<Styleguide />} /><Route path="/chat" element={<ChatPage />} /><Route path="*" element={<NotFound />} /></Routes><ChatWidget /></ChatProvider>;
+  return <ChatProvider><Routes location={location} key={location.pathname}><Route path="/" element={<PortfolioPage />} /><Route path="/styleguide" element={<Styleguide />} /><Route path="/chat" element={<ChatPage />} /><Route path="/match" element={<MatchPage />} /><Route path="*" element={<NotFound />} /></Routes><ChatWidget /></ChatProvider>;
 }
