@@ -219,4 +219,13 @@ a { color:inherit; }
 .match-page-footer { font-size:10px; }
 @media (max-width:700px) { .hiring-cta { margin-top:22px; margin-bottom:45px; padding:25px 21px; align-items:flex-start; flex-direction:column; gap:20px; }.hiring-cta p { font-size:14px; }.hero-chat-panel,.hero-chat-panel .chat-panel { min-height:470px; }.hero-social-caption { display:none; } }
 @media (max-width:560px) { .portfolio-summary,.section-copy,.portfolio-section-title > p,.about-story > p,.project-description,.project-highlights li,.contact-panel > p { font-size:13px; }.portfolio-button { font-size:12px; }.hiring-cta h2 { font-size:31px; }.hiring-cta > a { width:100%; justify-content:center; }.hero-chat-panel,.hero-chat-panel .chat-panel { min-height:500px; }.hero-chat-panel .chat-starters button { font-size:11px; }.match-intro > p,.match-form-card textarea,.sample-buttons button,.report-bullet-list li,.follow-up-list button { font-size:13px; } }
+.chat-composer textarea { resize:none; min-height:27px; font-size:13px; line-height:1.5; }
+.hero-chat-panel .chat-composer { padding-bottom:29px; }
+.composer-hint { font-size:9px; }
+.chat-composer:focus-within { outline:0; }
+.chat-composer { align-items:center; padding-left:15px; padding-right:11px; }
+.chat-composer textarea { align-self:center; margin:0 0 12px 1px; padding:6px 4px; }
+.composer-hint { left:19px; bottom:9px; }
+.chat-panel-full .chat-composer textarea { margin-bottom:14px; }
+@media (max-width:560px) { .chat-composer { padding-left:14px; }.chat-composer textarea { margin-bottom:12px; }.composer-hint { left:18px; } }
 @media (max-width:400px) { .portfolio-nav-right .portfolio-contact-link { display:none; }.portfolio-nav-right .match-nav-link { display:flex; min-height:32px; padding-inline:8px; font-size:8px; } }
