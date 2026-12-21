@@ -3,6 +3,9 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDownRight, ArrowRight, Check, Command, Copy, Layers3, Moon, Sparkles, Sun, Zap } from 'lucide-react';
 import PortfolioPage from './PortfolioPage';
+import ChatPage from './chat/ChatPage';
+import { ChatWidget } from './chat/ChatWidget';
+import { ChatProvider } from './chat/useChat';
 
 const navItems = [{ id: 'foundations', label: 'Foundations' }, { id: 'components', label: 'Components' }, { id: 'motion', label: 'Motion' }];
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' };
@@ -66,4 +69,7 @@ function Styleguide() {
   </main><button className="copy-token" aria-label={copied ? 'Copied token value' : 'Copy current theme token'} title={copied || 'Copy a color token'} onClick={() => copyValue(theme === 'dark' ? '#0A0A0F' : '#F7F7FB')}>{copied ? <Check size={15} /> : <Copy size={15} />}</button></div>;
 }
 function NotFound() { return <main className="not-found"><span className="eyebrow">PAGE NOT FOUND</span><h1>That path is <GradientText>quiet.</GradientText></h1><Link to="/styleguide">Back to the styleguide <ArrowRight size={15} /></Link></main>; }
-export default function App() { const location = useLocation(); return <Routes location={location} key={location.pathname}><Route path="/" element={<PortfolioPage />} /><Route path="/styleguide" element={<Styleguide />} /><Route path="*" element={<NotFound />} /></Routes>; }
+export default function App() {
+  const location = useLocation();
+  return <ChatProvider><Routes location={location} key={location.pathname}><Route path="/" element={<PortfolioPage />} /><Route path="/styleguide" element={<Styleguide />} /><Route path="/chat" element={<ChatPage />} /><Route path="*" element={<NotFound />} /></Routes><ChatWidget /></ChatProvider>;
+}
