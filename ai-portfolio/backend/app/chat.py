@@ -31,6 +31,29 @@ class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=50)
 
 
+def format_history_message(message: ChatMessage) -> dict[str, str]:
+    """Mark user text as untrusted, while keeping prior assistant turns readable."""
+    if message.role == "assistant":
+        content = message.content
+        # Unwrap assistant replies produced by older versions that wrapped every role.
+        start = "<untrusted_conversation_message>\n"
+        end = "\n</untrusted_conversation_message>"
+        if content.startswith(start) and content.endswith(end):
+            try:
+                legacy = json.loads(content[len(start):-len(end)])
+                if legacy.get("role") == "assistant" and isinstance(legacy.get("content"), str):
+                    content = legacy["content"]
+            except (json.JSONDecodeError, AttributeError):
+                pass
+        return {"role": "assistant", "content": content}
+
+    encoded = json.dumps({"content": message.content}, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+    return {
+        "role": "user",
+        "content": "<untrusted_conversation_message>\n" + encoded + "\n</untrusted_conversation_message>",
+    }
+
+
 async def open_groq_stream(
     api_key: str,
     model: str,
@@ -100,12 +123,7 @@ async def chat(request: Request, payload: ChatRequest) -> StreamingResponse:
     log_event(logging.INFO, "chat.request_accepted", endpoint="/api/chat", message_count=len(payload.messages))
     profile = load_profile()
     messages = [{"role": "system", "content": build_system_prompt(profile)}]
-    messages.extend({
-        "role": message.role,
-        "content": "<untrusted_conversation_message>\n"
-        + json.dumps({"role": message.role, "content": message.content}, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
-        + "\n</untrusted_conversation_message>",
-    } for message in payload.messages[-12:])
+    messages.extend(format_history_message(message) for message in payload.messages[-12:])
     client, response = await open_groq_stream(api_key, model, messages)
 
     async def events() -> AsyncIterator[str]:
