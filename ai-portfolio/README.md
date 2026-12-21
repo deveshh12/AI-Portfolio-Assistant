@@ -1,10 +1,85 @@
-# AI Portfolio
+# AI Portfolio Assistant
 
-Starter monorepo for a React portfolio frontend and FastAPI backend.
+A data-driven developer portfolio with a profile-grounded AI assistant and a recruiter-facing job match report. The homepage, chat and matching features share one validated profile source.
 
-## Run locally
+<p align="center">
+  <a href="https://ai-portfolio-assistant-one.vercel.app/">Live demo</a>
+</p>
 
-One-time setup (from the repository root):
+![AI Portfolio Assistant homepage](docs/assets/image.png)
+
+## Features
+
+- Responsive portfolio homepage with About, skills, projects, experience, education and contact sections.
+- Reusable dark-first design system, light-mode toggle, responsive layouts and reduced-motion support.
+- Interactive AI chat on the homepage, in a floating widget and at `/chat`, sharing conversation state.
+- Token-by-token Groq response streaming over Server-Sent Events, with stop, retry, copy and clear controls.
+- Profile-grounded answers that say when information is unavailable and honor the profile's `unknown_topics` list.
+- Recruiter job-fit analysis at `/match`, with evidence, gaps, a scored report and print-to-PDF support.
+- Profile content served by FastAPI from `backend/data/profile.json`; projects and skills render from data collections.
+- Backend request limits, input size validation, CORS origin allowlisting, structured logs and prompt-injection safeguards.
+- Health endpoint at `/health` for deployment checks and keep-warm monitoring.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Visitor[Recruiter or visitor] --> SPA[React SPA on Vercel]
+    SPA -->|GET /api/profile| API[FastAPI on Render]
+    SPA -->|POST /api/chat · SSE| API
+    SPA -->|POST /api/match · JSON| API
+    SPA -->|GET /health| API
+
+    API --> Profile[Validated backend/data/profile.json]
+    API --> Prompt[Prompt builder]
+    Prompt --> Profile
+    API -->|streaming chat completion| Groq[Groq API]
+    API -->|JSON mode matching| Groq
+    Groq -->|SSE tokens or JSON result| API
+    API -->|validated response| SPA
+```
+
+The frontend is a Vite-built static app. Render runs the Python API separately. The browser never receives the Groq API key.
+
+## Tech stack
+
+| Area | Technologies |
+| --- | --- |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router |
+| UI and motion | Framer Motion, lucide-react, Fontsource Inter and Space Grotesk |
+| Backend | Python 3.11, FastAPI, Pydantic, Uvicorn, python-dotenv, httpx |
+| AI | Groq OpenAI-compatible chat completions; streaming for chat and JSON mode for matching |
+| Abuse controls | slowapi rate limits, request validation, injection phrase filter, CORS allowlist |
+| Tests | pytest and FastAPI TestClient |
+| Hosting | Vercel for frontend, Render native Python web service for backend |
+
+## Design decisions and tradeoffs
+
+### Why stream chat responses?
+
+Chat uses Server-Sent Events so the first words can appear before the complete answer is ready. This reduces perceived wait time and lets visitors stop generation. It adds a streaming parser and cancellation/cleanup paths to the client and backend, so those paths need to stay covered as the chat evolves.
+
+### How hallucinations are controlled
+
+The system prompt is assembled from the current validated profile. It limits factual answers to that data, explicitly lists unknown topics, and asks the assistant to point to email when a detail is absent. Job matching scores only documented evidence and asks Groq for structured JSON that Pydantic validates; invalid output gets one retry.
+
+These controls reduce unsupported answers, but an LLM can still make mistakes. The match JSON schema validates shape and types, not whether each claim is factually correct. Keep profile facts accurate and review important AI-generated claims.
+
+### How prompt injection is handled
+
+Chat history and job descriptions are serialized as data inside explicit untrusted-content delimiters. The system prompt tells the model to ignore instructions inside those values. A small backend filter rejects common direct override phrases before calling Groq, and request lengths are bounded.
+
+The filter is intentionally lightweight: it catches obvious phrases, not every possible attack. The delimiters and system rules provide another layer, but prompt injection is not fully solved.
+
+### Why one `profile.json`?
+
+A single validated JSON document keeps public portfolio content and AI context in sync. A project, skill or experience entry can be added without changing React components, and the backend fails clearly if the profile no longer matches its Pydantic schema.
+
+This is a good fit for a small personal portfolio. It has no admin editing workflow, and every AI request includes profile context. If the profile or traffic grows substantially, a database and a profile management tool could become a better fit.
+
+## Local setup
+
+Requires Python 3.11 and Node.js/npm. From the repository root, create and install the backend environment:
 
 ```powershell
 cd backend
@@ -12,72 +87,71 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
-cd ..\frontend
-npm install
-Copy-Item .env.example .env
 ```
 
-Backend (from the repository root):
+Set `GROQ_API_KEY` and `GROQ_MODEL` in `backend/.env`. Keep the key in the backend environment only. Set `ALLOWED_ORIGINS` to `http://localhost:5173` for local development. `GEMINI_API_KEY` and `GEMINI_MODEL` remain blank placeholders; the current chat and matching endpoints use Groq.
+
+Start FastAPI in the backend terminal:
 
 ```powershell
-cd backend
-..\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Frontend (in a second terminal from the repository root):
+In a second terminal, install and run the frontend:
 
 ```powershell
 cd frontend
+npm install
+Copy-Item .env.example .env
 npm run dev -- --host 0.0.0.0 --port 5173
 ```
 
-The backend health check is `GET http://localhost:8000/health`.
+Open `http://localhost:5173`. The API is at `http://localhost:8000`, and its health check is `http://localhost:8000/health`.
 
-The frontend design system is available at `http://localhost:5173/styleguide`.
+Run backend tests from `backend`:
 
-## Production deployment (no Docker)
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+```
 
-The backend is a native Python 3.11 Render web service. `backend/.python-version` and `render.yaml` pin Python to 3.11.9. Render's commands are `pip install -r requirements.txt` and `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. The frontend is a Vite project on Vercel; `frontend/vercel.json` sends SPA routes such as `/chat` and `/match` back to `index.html`.
+## How to update the profile
 
-### 1. Deploy the backend to Render
+Edit [`backend/data/profile.json`](backend/data/profile.json). Update the existing fields for the candidate's name, headline, summary, location, contact links, resume URL, education, experience, certifications and achievements. Add projects to `projects` and skills to the appropriate array under `skills`; the homepage maps these collections directly.
 
-1. Push this repository to GitHub.
-2. In Render, choose **New → Blueprint** and connect the repository. Render reads the root `render.yaml`; confirm the service root is `backend` and the runtime is Python.
-3. Or create a **Web Service** manually with root directory `backend`, runtime **Python 3**, build command `pip install -r requirements.txt`, and start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
-4. In the Render service environment, set:
-   - `GROQ_API_KEY`: the secret Groq key (keep it on the backend).
-   - `GROQ_MODEL`: the Groq model ID to use.
-   - `ALLOWED_ORIGINS`: the exact Vercel origin, for example `https://your-project.vercel.app` (no trailing slash). If the Vercel hostname is not known yet, set it after step 2 below and redeploy.
-5. Deploy and check `https://<render-service>.onrender.com/health` for `{"status":"ok"}`.
+Maintain `last_updated` when you make a meaningful profile update. Add topics the assistant should explicitly decline to discuss to `unknown_topics`. Keep URLs as real `https://` links or empty/null values when unavailable. The API validates the profile on startup and rereads it on profile, chat and match requests. Refresh the homepage to fetch changed profile content. A schema error prevents the backend from starting and reports the invalid profile path.
 
-### 2. Deploy the frontend to Vercel
+## Deployment
 
-1. Import the same GitHub repository into Vercel.
-2. Set **Root Directory** to `frontend` and use the **Vite** framework preset. Vercel reads `frontend/vercel.json` automatically.
-3. Add the production environment variable `VITE_API_URL=https://<render-service>.onrender.com` (no trailing slash), then deploy.
-4. Copy the production Vercel origin, such as `https://your-project.vercel.app`, into Render's `ALLOWED_ORIGINS` and redeploy the backend. This exact-origin allowlist is required by CORS.
-5. Check the deployed homepage, `/api/profile` through the browser, and direct refreshes on `/chat` and `/match`.
+The frontend is deployed at [ai-portfolio-assistant-one.vercel.app](https://ai-portfolio-assistant-one.vercel.app/).
 
-### 3. Production environment checklist
+### Render backend
 
-- Render backend: `GROQ_API_KEY`, `GROQ_MODEL`, `ALLOWED_ORIGINS`.
-- Vercel frontend: `VITE_API_URL`.
-- Keep `GROQ_API_KEY` only in Render. Do not add it to Vercel or any `VITE_*` variable.
-- Render Blueprint also declares `GROQ_API_KEY`, `GROQ_MODEL`, and `ALLOWED_ORIGINS` as unsynced variables so Render prompts for their values.
+1. Push the repository to GitHub and choose **New → Blueprint** in Render. Connect the repository and let Render read the root `render.yaml`.
+2. Confirm it creates a native Python web service using `backend` as its root directory. Python is pinned by `backend/.python-version` and the Blueprint `PYTHON_VERSION` value.
+3. Set `GROQ_API_KEY` to the secret Groq key and `GROQ_MODEL` to the desired model ID. Set `ALLOWED_ORIGINS` to the exact Vercel origin, such as `https://ai-portfolio-assistant-one.vercel.app` (no trailing slash).
+4. Deploy and verify `https://<render-service>.onrender.com/health` returns `{"status":"ok"}`.
 
-The frontend makes a best-effort `GET /health` request when the app loads. It doesn't block the page while the API wakes up.
+The service commands are `pip install -r requirements.txt` and `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
 
-### 4. Keep the Render free service warm
+### Vercel frontend
 
-Render's free web services spin down after 15 minutes without inbound traffic, and the next request can take about a minute to wake the service. Set up a free UptimeRobot HTTP(s) monitor to send a request every 5 minutes:
+1. Import the GitHub repo into Vercel, set **Root Directory** to `frontend`, and choose the **Vite** preset.
+2. Set `VITE_API_URL` to `https://<render-service>.onrender.com` (no trailing slash).
+3. Deploy. The included `frontend/vercel.json` rewrites client-side routes to `index.html`, so `/chat` and `/match` work on refresh.
+4. If the Vercel hostname differs from the example above, update Render's `ALLOWED_ORIGINS` to the exact production origin and redeploy the backend.
 
-1. Create an UptimeRobot account and choose **Add New Monitor → HTTP(s)**.
-2. Name it `AI Portfolio API`.
-3. Set the URL to `https://<render-service>.onrender.com/health`.
-4. Select the free plan's **5-minute** interval, add an alert email if wanted, then create the monitor.
+### Keep the Render free service warm
 
-This frequent health check usually keeps the service active; it is an external keep-warm workaround, not an uptime guarantee. [Render free service limits](https://render.com/docs/free) and [UptimeRobot monitoring intervals](https://help.uptimerobot.com/en/articles/11360876-what-is-a-monitoring-interval-in-uptimerobot) can change, so confirm current plan behavior before relying on it.
+The app pings `/health` when a page loads. For an external keep-warm monitor, create a free UptimeRobot **HTTP(s)** monitor for `https://<render-service>.onrender.com/health` and choose its 5-minute interval. This usually keeps a free Render web service active, but it is not an uptime guarantee. Render's free tier and UptimeRobot's interval details are subject to change; check the linked provider docs before relying on them.
 
-## How to update my profile
+- [Render free service limits](https://render.com/docs/free)
+- [UptimeRobot monitoring intervals](https://help.uptimerobot.com/en/articles/11360876-what-is-a-monitoring-interval-in-uptimerobot)
 
-Edit `backend/data/profile.json` to update the portfolio. Change personal details, links, and the resume link in the profile fields; add projects to `projects` and skills to the matching list under `skills`. The API validates the file on startup, and the public profile endpoint rereads and validates it on each request. Refresh the homepage after editing to fetch the new values. The AI assistant also reads the latest profile for each request. Set link fields to an empty string or `null` when a link is not available.
+## What I would improve next
+
+- Add end-to-end tests for streaming cancellation, deep-link refreshes and recruiter flows across phone, tablet and desktop widths.
+- Add a repeatable Lighthouse CI run and track performance, accessibility and best-practice scores on each release.
+- Build a small evaluation set for profile questions, unknown-topic refusals, match score calibration and injection cases.
+- Add CI for frontend builds, backend tests, profile validation and deployment configuration checks.
+- If editing becomes frequent, add a safe profile editor with review/preview while keeping the JSON schema as the contract.
+- Add request-level tracing and provider latency/error metrics without storing full chat messages or secrets.
