@@ -5,7 +5,7 @@ import { fetchProfile } from './profile/api';
 import { fallbackProfile } from './profile/fallback';
 import type { Profile } from './profile/types';
 
-const navLinks = [{ id: 'about', label: 'About' }, { id: 'skills', label: 'Skills' }, { id: 'projects', label: 'Projects' }, { id: 'journey', label: 'Journey' }, { id: 'contact', label: 'Contact' }];
+const navLinks = [{ id: 'about', label: 'About' }, { id: 'projects', label: 'Projects' }, { id: 'journey', label: 'Experience' }, { id: 'contact', label: 'Contact' }];
 const skillGroups: { key: keyof Profile['skills']; label: string; note: string }[] = [
   { key: 'languages', label: 'Languages', note: 'The building blocks' },
   { key: 'frameworks', label: 'Frameworks', note: 'Where ideas take shape' },
@@ -26,6 +26,20 @@ function SectionTitle({ index, label, title, copy }: { index: string; label: str
   return <div className="portfolio-section-title"><span className="p-eyebrow"><span>{index}</span>{label}</span><h2>{title}</h2><p>{copy}</p></div>;
 }
 function hasUrl(value?: string | null): value is string { return Boolean(value && /^https?:\/\//i.test(value)); }
+function deriveStats(profile: Profile) {
+  const gpa = profile.education[0]?.cgpa.match(/\d+(?:\.\d+)?/)?.[0];
+  const problemAchievement = profile.achievements.find((item) => /DSA problems solved/i.test(item));
+  const solved = problemAchievement?.match(/\d+\+?\s+DSA problems solved/i)?.[0].replace(/\s+DSA problems solved/i, '');
+  const competition = profile.achievements.find((item) => /semi-finalist/i.test(item));
+  const competitionValue = competition?.split(':')[0].replace(/^.*?:\s*/, '') || competition?.match(/\b[A-Z][A-Za-z0-9. ]+\b/)?.[0];
+  const workshop = profile.experience.flatMap((item) => item.achievements).map((item) => item.match(/(\d+\+?)\s+students/i)?.[1]).find(Boolean);
+  return [
+    { value: gpa || String(profile.education.length), label: gpa ? 'CGPA through current semester' : 'Education records' },
+    { value: solved || String(profile.projects.length), label: solved ? 'DSA problems solved' : 'Projects in portfolio' },
+    { value: competitionValue || String(profile.experience.length), label: competition ? 'Competition milestone' : 'Experience entries' },
+    { value: workshop || String(Object.values(profile.skills).reduce((sum, skills) => sum + skills.length, 0)), label: workshop ? 'Students in live workshop' : 'Skills in the toolkit' },
+  ];
+}
 function SocialLinks({ profile, className = '' }: { profile: Profile; className?: string }) {
   const links = [
     { name: 'GitHub', href: profile.contact.github, icon: <Code2 size={17} /> },
@@ -80,23 +94,18 @@ export default function PortfolioPage() {
     const timer = window.setInterval(() => setTaglineIndex((value) => (value + 1) % taglines.length), 3000);
     return () => window.clearInterval(timer);
   }, [reduceMotion, taglines.length]);
-  const stats = [
-    { value: profile.projects.length, label: 'Projects shipped', suffix: '+' },
-    { value: Object.values(profile.skills).reduce((total, group) => total + group.length, 0), label: 'Tools & skills', suffix: '+' },
-    { value: profile.experience.length, label: 'Community roles', suffix: '' },
-    { value: profile.education.length, label: 'Degree in progress', suffix: '' },
-  ];
+  const stats = deriveStats(profile);
 
   return <div className="portfolio-app" id="top"><PortfolioNav profile={profile} theme={theme} toggle={toggle} />
     {offline && <div className="offline-note" role="status">Showing the offline preview. Profile data will load from the API when it’s available.</div>}
     <main>
       <section className="portfolio-hero"><div className="hero-mesh" aria-hidden="true"><div className="mesh-glow mesh-glow-a" /><div className="mesh-glow mesh-glow-b" /><div className="mesh-grid" /></div><div className="portfolio-container hero-container">
-        <Reveal className="portfolio-hero-content"><div className="availability"><span className="live-dot" /> OPEN TO GOOD THINGS <span className="hero-location"><MapPin size={13} />{profile.location}</span></div><h1>Hi, I’m<br /><span className="hero-name">{profile.name}<i>.</i></span></h1><div className="rotating-line"><span className="rotating-prefix">A little about me:</span><span className="rotating-value"><AnimatePresence mode="wait"><motion.span key={taglines[taglineIndex]} initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.3 }}>{taglines[taglineIndex]}</motion.span></AnimatePresence></span></div><p className="portfolio-summary">{profile.summary}</p><div className="portfolio-hero-actions"><a className="portfolio-button button-primary" href="#contact">Chat with my AI <Sparkles size={15} /></a><a className="portfolio-button button-ghost" href="/resume.pdf" download>Download Resume <Download size={15} /></a></div><div className="hero-social-row"><SocialLinks profile={profile} /><span className="hero-social-caption">FIND ME AROUND THE WEB</span></div></Reveal>
-        <div className="hero-aside" aria-hidden="true"><div className="aside-ring ring-outer" /><div className="aside-ring ring-inner" /><div className="aside-core">{profile.name.slice(0, 1).toUpperCase()}<span /></div><div className="aside-label label-top">AVAILABLE FOR<br />NEW OPPORTUNITIES</div><div className="aside-label label-bottom">CREATING WITH<br />CURIOSITY ✳</div><div className="aside-cross cross-one">+</div><div className="aside-cross cross-two">+</div></div>
+        <Reveal className="portfolio-hero-content"><div className="availability"><span className="profile-pill">{profile.headline}</span><span className="hero-location"><MapPin size={13} />{profile.location}</span></div><h1>Hi, I’m<br /><span className="hero-name">{profile.name}<i>.</i></span></h1><div className="hero-role"><AnimatePresence mode="wait"><motion.span key={taglines[taglineIndex]} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -9 }} transition={{ duration: reduceMotion ? 0 : 0.32 }}>{taglines[taglineIndex]}.</motion.span></AnimatePresence></div><p className="portfolio-summary">{profile.summary}</p><div className="portfolio-hero-actions"><a className="portfolio-button button-primary" href="#contact">Chat with my AI <Sparkles size={15} /></a><a className="portfolio-button button-ghost" href="/resume.pdf" download>Download resume <Download size={15} /></a></div><div className="hero-social-row"><SocialLinks profile={profile} /><span className="hero-social-caption">FIND ME AROUND THE WEB</span></div></Reveal>
+        <Reveal delay={0.13} className="hero-chat-panel"><div className="chat-head"><span className="chat-avatar">{profile.name.trim().slice(0, 1).toUpperCase()}</span><div><strong>Ask {profile.name.split(' ')[0]}’s AI</strong><span><i /> Answers only from this profile</span></div><Sparkles size={15} /></div><div className="chat-messages"><div className="chat-user">What’s a project you’re proud of?</div><div className="chat-answer">{profile.projects[0] ? <><strong>{profile.projects[0].name}.</strong> {profile.projects[0].description}</> : 'Add project details to your profile and they’ll appear here.'}</div><div className="chat-user">What technologies do you use?</div><div className="chat-answer">{profile.skills.frameworks.slice(0, 4).join(', ') || 'Your skills will appear when the profile API is connected.'}</div></div><div className="chat-suggestions">{profile.projects.slice(0, 2).map((project) => <span key={project.id}>About {project.name}</span>)}</div><div className="chat-input" aria-label="AI chat preview"><span>Ask about projects, skills, experience...</span><span className="chat-send"><ArrowUpRight size={15} /></span></div><div className="chat-footnote">AI ASSISTANT PREVIEW <span>COMING SOON</span></div></Reveal>
         <a href="#about" className="scroll-cue" aria-label="Scroll to About"><span>SCROLL TO EXPLORE</span><ArrowDown size={14} /></a>
-      </div></section>
+      </div><div className="portfolio-container hero-stats">{stats.map((stat, index) => <Reveal key={stat.label} delay={index * 0.06}><div className="hero-stat-card"><strong>{stat.value}</strong><span>{stat.label}</span></div></Reveal>)}</div></section>
 
-      <section className="portfolio-section about-section" id="about"><div className="portfolio-container"><Reveal><SectionTitle index="01" label="A little about me" title={<>Curious mind.<br /><em>Careful maker.</em></>} copy="The short version, and a few things I’m proud of." /></Reveal><div className="about-layout"><Reveal className="about-story"><span className="story-mark">“</span><p>{profile.summary}</p><div className="story-foot"><span><MapPin size={13} /> Based in {profile.location}</span><span className="story-line" /><span>SCROLL LESS. BUILD MORE.</span></div></Reveal><div className="stats-grid">{stats.map((stat, index) => <Reveal key={stat.label} delay={index * 0.07}><div className="stat-card"><span className="stat-index">0{index + 1}</span><strong>{stat.value}<i>{stat.suffix}</i></strong><span>{stat.label}</span></div></Reveal>)}</div></div></div></section>
+      <section className="portfolio-section about-section" id="about"><div className="portfolio-container"><Reveal><SectionTitle index="01" label="A little about me" title={<>Curious mind.<br /><em>Careful maker.</em></>} copy="The short version, and a few things I’m proud of." /></Reveal><div className="about-layout about-copy-layout"><Reveal className="about-story"><span className="story-mark">“</span><p>{profile.summary}</p><div className="story-foot"><span><MapPin size={13} /> Based in {profile.location}</span><span className="story-line" /><span>SCROLL LESS. BUILD MORE.</span></div></Reveal><div className="about-highlights"><span className="p-eyebrow">A FEW THINGS I’M PROUD OF</span>{profile.achievements.slice(0, 3).map((achievement, index) => <div key={achievement}><span>{String(index + 1).padStart(2, '0')}</span>{achievement}</div>)}</div></div></div></section>
 
       <section className="portfolio-section skills-section" id="skills"><div className="portfolio-container"><Reveal><SectionTitle index="02" label="What I work with" title={<>A growing <em>toolkit.</em></>} copy="A few favorite tools, languages, and concepts I reach for to make good ideas real." /></Reveal><div className="skill-grid">{skillGroups.map((group, index) => <Reveal key={group.key} delay={index * 0.07}><article className="skill-card"><div className="skill-card-head"><span className="skill-icon">{index === 0 ? <Code2 size={17} /> : index === 1 ? <LayersIcon /> : index === 2 ? <Sparkles size={17} /> : <BriefcaseBusiness size={17} />}</span><span className="skill-count">{String(profile.skills[group.key].length).padStart(2, '0')}</span></div><h3>{group.label}</h3><p>{group.note}</p><div className="skill-badges">{profile.skills[group.key].map((skill) => <span key={skill}>{skill}</span>)}</div></article></Reveal>)}</div></div></section>
 
