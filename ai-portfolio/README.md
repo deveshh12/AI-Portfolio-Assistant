@@ -32,3 +32,5 @@ npm run dev -- --host 0.0.0.0 --port 5173
 ```
 
 The backend health check is `GET http://localhost:8000/health`.
+
+The frontend design system is available at `http://localhost:5173/styleguide`.
