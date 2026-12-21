@@ -78,6 +78,13 @@ export default function App() {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   useEffect(() => {
+    const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '');
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 6000);
+    void fetch(`${apiUrl}/health`, { signal: controller.signal, cache: 'no-store' }).catch(() => undefined).finally(() => window.clearTimeout(timeout));
+    return () => { window.clearTimeout(timeout); controller.abort(); };
+  }, []);
+  useEffect(() => {
     const onShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
