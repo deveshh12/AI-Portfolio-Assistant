@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, BriefcaseBusiness, Code2, Download, ExternalLink, Github, GraduationCap, MapPin, Moon, Sparkles, Sun } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BriefcaseBusiness, Code2, Download, ExternalLink, GraduationCap, MapPin, Moon, Sparkles, Sun } from 'lucide-react';
 import { fetchProfile } from './profile/api';
 import { fallbackProfile } from './profile/fallback';
 import type { Profile } from './profile/types';
@@ -28,11 +28,11 @@ function SectionTitle({ index, label, title, copy }: { index: string; label: str
 function hasUrl(value?: string | null): value is string { return Boolean(value && /^https?:\/\//i.test(value)); }
 function SocialLinks({ profile, className = '' }: { profile: Profile; className?: string }) {
   const links = [
-    { name: 'GitHub', href: profile.contact.github, icon: <Github size={17} /> },
+    { name: 'GitHub', href: profile.contact.github, icon: <Code2 size={17} /> },
     { name: 'LinkedIn', href: profile.contact.linkedin, icon: <span className="linkedin-mark" aria-hidden="true">in</span> },
     { name: 'LeetCode', href: profile.contact.leetcode, icon: <Code2 size={17} /> },
   ].filter((item) => hasUrl(item.href));
-  return <div className={`social-links ${className}`}>{links.map((item) => <a key={item.name} href={item.href} target="_blank" rel="noreferrer" aria-label={`Open ${item.name} profile`} title={item.name}>{item.icon}</a>)}</div>;
+  return <div className={`social-links ${className}`}>{links.map((item) => <a key={item.name} href={item.href ?? undefined} target="_blank" rel="noreferrer" aria-label={`Open ${item.name} profile`} title={item.name}>{item.icon}</a>)}</div>;
 }
 function PortfolioNav({ profile, theme, toggle }: { profile: Profile; theme: 'dark' | 'light'; toggle: () => void }) {
   const [active, setActive] = useState('about');
@@ -54,7 +54,7 @@ function ProjectCard({ project, index, total }: { project: Profile['projects'][n
     <div className="project-body"><div className="project-title-row"><div><span className="project-kicker">PROJECT {String(index + 1).padStart(2, '0')}</span><h3>{project.name}</h3></div><span className="project-index">0{index + 1}</span></div><p className="project-description">{project.description}</p>
       <div className="project-tags">{project.tech_stack.map((tech) => <span className="project-tag" key={tech}>{tech}</span>)}</div>
       {project.highlights.length > 0 && <ul className="project-highlights">{project.highlights.slice(0, 3).map((highlight) => <li key={highlight}><span />{highlight}</li>)}</ul>}
-      <div className="project-footer"><div className="project-links">{hasUrl(project.github_url) && <a href={project.github_url} target="_blank" rel="noreferrer"><Github size={15} /> GitHub <ExternalLink size={12} /></a>}{hasUrl(project.live_url) && <a href={project.live_url} target="_blank" rel="noreferrer">Live site <ArrowUpRight size={13} /></a>}</div><button className="ask-project" type="button" disabled title="AI project chat is coming soon">Ask AI <Sparkles size={13} /><span className="soon-label">Soon</span></button></div>
+      <div className="project-footer"><div className="project-links">{hasUrl(project.github_url) && <a href={project.github_url} target="_blank" rel="noreferrer"><Code2 size={15} /> GitHub <ExternalLink size={12} /></a>}{hasUrl(project.live_url) && <a href={project.live_url} target="_blank" rel="noreferrer">Live site <ArrowUpRight size={13} /></a>}</div><button className="ask-project" type="button" disabled title="AI project chat is coming soon">Ask AI <Sparkles size={13} /><span className="soon-label">Soon</span></button></div>
     </div>
   </article>;
 }
@@ -110,3 +110,4 @@ export default function PortfolioPage() {
   </div>;
 }
 function LayersIcon() { return <span className="stacked-layers" aria-hidden="true"><span /><span /><span /></span>; }
+
