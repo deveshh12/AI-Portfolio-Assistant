@@ -1,0 +1,98 @@
+{
+  "name": "Devesh Sharma",
+  "headline": "Full-Stack Developer | B.Tech CSE (2028), BIT Mesra",
+  "summary": "Computer Science undergraduate with experience building and deploying full-stack web applications using React, Node.js, Express.js and MongoDB. Built payments-style systems with idempotent, transactional money movement, an immutable audit ledger and secure REST APIs.",
+  "location": "Ranchi, India",
+  "last_updated": "2026-12-21",
+  "contact": {
+    "email": "deveshs120205@gmail.com",
+    "linkedin": "[ADD URL]",
+    "github": "[ADD URL]",
+    "leetcode": "[ADD URL]"
+  },
+  "education": [
+    {
+      "degree": "B.Tech in Computer Science and Engineering",
+      "institution": "Birla Institute of Technology, Mesra, Ranchi",
+      "cgpa": "9.06/10.0 through 4th semester, no backlogs",
+      "years": "Expected May 2028"
+    }
+  ],
+  "skills": {
+    "languages": ["JavaScript (ES6+)", "C++", "Python", "C", "SQL", "HTML5", "CSS3"],
+    "frameworks": ["React.js", "Node.js", "Express.js", "Vite", "Tailwind CSS", "Mongoose"],
+    "tools": ["MongoDB", "MongoDB Atlas", "Git", "Linux", "Postman", "Render", "Gemini API", "Groq API"],
+    "concepts": ["Data Structures & Algorithms", "OOP", "Operating Systems", "DBMS", "Computer Networks", "REST API Design", "JWT", "OAuth2", "bcrypt"]
+  },
+  "projects": [
+    {
+      "id": "ledgerly",
+      "name": "Ledgerly - Advanced Banking Ledger System",
+      "description": "Full-stack banking app where balances are derived from immutable transaction entries.",
+      "tech_stack": ["React", "Vite", "Tailwind CSS", "Node.js", "Express.js", "MongoDB", "JWT", "bcrypt"],
+      "highlights": [
+        "Balances are derived from immutable transaction entries, removing balance drift and making every balance fully auditable.",
+        "UUID v4 idempotency keys on deposit, withdrawal and transfer endpoints so client retries never create duplicate money movements.",
+        "MongoDB sessions and transactions plus idempotency keys so each money movement is applied atomically.",
+        "11 REST endpoints secured with JWT in HttpOnly cookies and bcrypt hashing, with per-account balance isolation.",
+        "Transaction emails via Nodemailer and Gmail OAuth2; React dashboard with filterable transaction history."
+      ],
+      "challenges": "[ADD: the hardest bug or design decision, in your own words]",
+      "outcomes": "Deployed on Render with MongoDB Atlas. [ADD: anything else that is true]",
+      "github_url": "[ADD URL]",
+      "live_url": "[ADD URL]"
+    },
+    {
+      "id": "resumefit-ai",
+      "name": "ResumeFit AI - AI-Powered Resume Screening Platform",
+      "description": "Web app and REST backend that scores resumes against job descriptions and recruiter checklists.",
+      "tech_stack": ["Node.js", "Express.js", "JavaScript", "Tailwind CSS", "Gemini API", "Groq API"],
+      "highlights": [
+        "Returns match scores, missing skills, strengths, risks and tailored interview questions.",
+        "Multi-provider LLM pipeline with Gemini as primary and automatic Groq fallback.",
+        "PDF and DOCX uploads parsed entirely in memory (pdf-parse, Mammoth); candidate files never touch disk."
+      ],
+      "challenges": "[ADD]",
+      "outcomes": "[ADD]",
+      "github_url": "[ADD URL]",
+      "live_url": "[ADD URL]"
+    },
+    {
+      "id": "cfs-scheduler",
+      "name": "Linux CFS Scheduler Simulation",
+      "description": "Simulation of the Linux Completely Fair Scheduler.",
+      "tech_stack": ["C++", "Python", "Priority Queue", "Operating Systems"],
+      "highlights": [
+        "Models virtual runtime (vruntime) with a min-heap priority queue in O(log n) to schedule CPU-bound and I/O-bound tasks.",
+        "Visualizes CPU time and context switches in Python."
+      ],
+      "challenges": "[ADD]",
+      "outcomes": "[ADD]",
+      "github_url": "[ADD URL]",
+      "live_url": null
+    }
+  ],
+  "experience": [
+    {
+      "role": "Volunteer and Workshop Facilitator",
+      "company": "Microsoft Learn Student Ambassadors, BIT Jaipur Chapter",
+      "duration": "Feb 2025 - Aug 2025",
+      "achievements": ["Led a live-coding HTML/CSS portfolio workshop for 100+ students, preparing reference material and guiding attendees through deployment."]
+    }
+  ],
+  "certifications": [],
+  "achievements": [
+    "Flipkart GRiD 8.0: Semi-Finalist after qualifier and elimination rounds.",
+    "Google Big Code 2026: cleared the qualifier round and advanced to Round 1, among the top 15,000 students across India.",
+    "Competitive programming: 800+ DSA problems solved (600+ on LeetCode); peak rating 1736 (top 12%).",
+    "CBSE Class XII: Certificate of Merit, 100/100 in Informatics Practices."
+  ],
+  "unknown_topics": [
+    "Docker",
+    "Kubernetes",
+    "AWS or other cloud platforms beyond Render and MongoDB Atlas",
+    "Java",
+    "System design at large scale",
+    "Professional or internship work experience"
+  ]
+}
