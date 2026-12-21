@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowDownRight, ArrowRight, Check, Command, Copy, Layers3, Moon, Sparkles, Sun, Zap } from 'lucide-react';
-import PortfolioPage from './PortfolioPage';
-import ChatPage from './chat/ChatPage';
 import { ChatWidget } from './chat/ChatWidget';
 import { ChatProvider } from './chat/useChat';
-import MatchPage from './match/MatchPage';
+import { SiteCredit } from './SiteCredit';
+
+const PortfolioPage = lazy(() => import('./PortfolioPage'));
+const ChatPage = lazy(() => import('./chat/ChatPage'));
+const MatchPage = lazy(() => import('./match/MatchPage'));
 
 const navItems = [{ id: 'foundations', label: 'Foundations' }, { id: 'components', label: 'Components' }, { id: 'motion', label: 'Motion' }];
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' };
@@ -66,11 +68,25 @@ function Styleguide() {
       <Reveal delay={0.1}><Card className="motion-card"><div className="motion-art art-hover"><div className="hover-tile"><Zap size={24} /><span>Hover me</span></div></div><div className="motion-description"><div><Badge tone="accent">02 / RESPONSE</Badge><h3>Feel the feedback.</h3><p>Hover states add lift and a soft glow.</p></div><span className="duration">220 ms</span></div></Card></Reveal>
       <Reveal delay={0.2}><Card className="motion-card"><div className="motion-art art-gradient"><div className="gradient-orbit orbit-a" /><div className="gradient-orbit orbit-b" /><Sparkles className="orbit-spark" size={22} /></div><div className="motion-description"><div><Badge tone="accent">03 / ATMOSPHERE</Badge><h3>Keep it subtle.</h3><p>Light and color add depth without noise.</p></div><span className="duration">ambient</span></div></Card></Reveal></div>
     </Section>
-    <footer className="footer"><Link className="brand" to="/styleguide"><span className="brand-mark"><Command size={16} /></span><span>folio<span className="brand-dot">.</span><small>DESIGN SYSTEM</small></span></Link><span>Made with care, down to the last pixel.</span><a href="#foundations">BACK TO TOP <ArrowRight size={13} /></a></footer>
+    <footer className="footer"><Link className="brand" to="/styleguide"><span className="brand-mark"><Command size={16} /></span><span>folio<span className="brand-dot">.</span><small>DESIGN SYSTEM</small></span></Link><span>Made with care, down to the last pixel.</span><SiteCredit /><a href="#foundations">BACK TO TOP <ArrowRight size={13} /></a></footer>
   </main><button className="copy-token" aria-label={copied ? 'Copied token value' : 'Copy current theme token'} title={copied || 'Copy a color token'} onClick={() => copyValue(theme === 'dark' ? '#0A0A0F' : '#F7F7FB')}>{copied ? <Check size={15} /> : <Copy size={15} />}</button></div>;
 }
 function NotFound() { return <main className="not-found"><span className="eyebrow">PAGE NOT FOUND</span><h1>That path is <GradientText>quiet.</GradientText></h1><Link to="/styleguide">Back to the styleguide <ArrowRight size={15} /></Link></main>; }
+function RouteLoading() { return <main className="profile-loading" role="status" aria-live="polite"><span className="p-eyebrow">LOADING</span><h1>Opening this page…</h1><span className="route-loading-bar" aria-hidden="true" /></main>; }
 export default function App() {
   const location = useLocation();
-  return <ChatProvider><Routes location={location} key={location.pathname}><Route path="/" element={<PortfolioPage />} /><Route path="/styleguide" element={<Styleguide />} /><Route path="/chat" element={<ChatPage />} /><Route path="/match" element={<MatchPage />} /><Route path="*" element={<NotFound />} /></Routes><ChatWidget /></ChatProvider>;
+  const navigate = useNavigate();
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (location.pathname === '/chat') window.dispatchEvent(new Event('portfolio:focus-chat'));
+        else navigate('/chat');
+      }
+    };
+    window.addEventListener('keydown', onShortcut);
+    return () => window.removeEventListener('keydown', onShortcut);
+  }, [location.pathname, navigate]);
+  return <ChatProvider><AnimatePresence mode="wait" initial={false}><motion.div key={location.pathname} className="route-transition" initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -5 }} transition={{ duration: reduceMotion ? 0 : .2, ease: 'easeOut' }}><Suspense fallback={<RouteLoading />}><Routes location={location}><Route path="/" element={<PortfolioPage />} /><Route path="/styleguide" element={<Styleguide />} /><Route path="/chat" element={<ChatPage />} /><Route path="/match" element={<MatchPage />} /><Route path="*" element={<NotFound />} /></Routes></Suspense></motion.div></AnimatePresence><ChatWidget /></ChatProvider>;
 }

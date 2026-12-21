@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse"><stop stop-color="#101018"/><stop offset="1" stop-color="#17132A"/></linearGradient>
+    <linearGradient id="accent" x1="198" y1="223" x2="1018" y2="464" gradientUnits="userSpaceOnUse"><stop stop-color="#9991FF"/><stop offset="1" stop-color="#D887EE"/></linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(442 10 -2 220 1014 66)" gradientUnits="userSpaceOnUse"><stop stop-color="#715BE9" stop-opacity=".29"/><stop offset="1" stop-color="#715BE9" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v630H0z"/><path fill="url(#glow)" d="M0 0h1200v630H0z"/>
+  <path stroke="#B2A2FF" stroke-opacity=".1" d="M0 75.5h1200M0 155.5h1200M0 235.5h1200M0 315.5h1200M0 395.5h1200M0 475.5h1200M0 555.5h1200M75.5 0v630M155.5 0v630M235.5 0v630M315.5 0v630M395.5 0v630M475.5 0v630M555.5 0v630M635.5 0v630M715.5 0v630M795.5 0v630M875.5 0v630M955.5 0v630M1035.5 0v630M1115.5 0v630"/>
+  <rect x="66" y="62" width="48" height="48" rx="15" fill="#211A3C" stroke="#A796FF" stroke-opacity=".45"/><path d="m90 72 3.6 13.4L107 89l-13.4 3.6L90 106l-3.6-13.4L73 89l13.4-3.6L90 72Z" fill="url(#accent)"/>
+  <text x="132" y="94" fill="#C2BCD4" font-family="Inter,Arial,sans-serif" font-size="18" letter-spacing="3">PORTFOLIO · AI ASSISTANT</text>
+  <text x="66" y="294" fill="#F7F5FF" font-family="Arial,sans-serif" font-size="78" font-weight="700" letter-spacing="-4">Thoughtful work.</text>
+  <text x="66" y="390" fill="url(#accent)" font-family="Arial,sans-serif" font-size="78" font-weight="700" letter-spacing="-4">Honest answers.</text>
+  <text x="70" y="478" fill="#AAA7BA" font-family="Inter,Arial,sans-serif" font-size="26">Explore projects, experience and role fit.</text>
+  <rect x="66" y="536" width="1068" height="1" fill="#B9AAFF" fill-opacity=".24"/><text x="66" y="581" fill="#868195" font-family="Inter,Arial,sans-serif" font-size="15" letter-spacing="2">AI-PORTFOLIO</text>
+</svg>

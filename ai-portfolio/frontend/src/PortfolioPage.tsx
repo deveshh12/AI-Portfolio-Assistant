@@ -5,6 +5,7 @@ import { fetchProfile } from './profile/api';
 import type { Profile } from './profile/types';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChatPanel } from './chat/ChatPanel';
+import { SiteCredit } from './SiteCredit';
 
 const navLinks = [{ id: 'about', label: 'About' }, { id: 'projects', label: 'Projects' }, { id: 'journey', label: 'Experience' }, { id: 'contact', label: 'Contact' }];
 const skillGroups: { key: keyof Profile['skills']; label: string; note: string }[] = [
@@ -121,7 +122,7 @@ export default function PortfolioPage() {
 
       <section className="portfolio-container hiring-cta"><div><span className="p-eyebrow">FOR RECRUITERS</span><h2>Hiring? See how I match <em>your role.</em></h2><p>Paste a job description to get an honest fit score, evidence, gaps, and useful follow-up questions.</p></div><Link className="portfolio-button button-primary" to="/match">Analyze job fit <ArrowUpRight size={16} /></Link></section>
       <section className="portfolio-section contact-section" id="contact"><div className="portfolio-container"><Reveal><div className="contact-panel"><div className="contact-decoration" aria-hidden="true"><div /><div /><div /></div><span className="p-eyebrow"><span>05</span> MAKE SOMETHING MATTER</span><h2>Have a good one<br />in <em>mind?</em></h2><p>I’m always up for a thoughtful conversation, a curious question, or a project worth caring about.</p><div className="contact-actions">{profile.contact.email && <a className="portfolio-button button-primary" href={`mailto:${profile.contact.email}`}>Say hello <ArrowUpRight size={15} /></a>}<SocialLinks profile={profile} /></div><span className="contact-mail">{profile.contact.email}</span></div></Reveal></div></section>
-    </main><footer className="portfolio-footer"><div className="portfolio-container footer-inner"><a className="portfolio-brand" href="#top"><span className="portfolio-monogram">{profile.name.slice(0, 1).toUpperCase()}</span><span>{profile.name.split(' ')[0]}<small>PORTFOLIO</small></span></a><span>Designed with curiosity. Built with care.</span><span>Last updated <b>{profile.last_updated}</b></span></div></footer>
+    </main><footer className="portfolio-footer"><div className="portfolio-container footer-inner"><a className="portfolio-brand" href="#top"><span className="portfolio-monogram">{profile.name.slice(0, 1).toUpperCase()}</span><span>{profile.name.split(' ')[0]}<small>PORTFOLIO</small></span></a><span>Designed with curiosity. Built with care.</span><span>Last updated <b>{profile.last_updated}</b></span><SiteCredit /></div></footer>
   </div>;
 }
 function LayersIcon() { return <span className="stacked-layers" aria-hidden="true"><span /><span /><span /></span>; }

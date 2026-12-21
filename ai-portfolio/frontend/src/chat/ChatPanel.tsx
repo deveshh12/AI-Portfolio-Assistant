@@ -30,7 +30,13 @@ export function ChatPanel({ variant = 'widget', onClose, onExpand, title, subtit
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: isStreaming ? 'auto' : 'smooth' });
   }, [messages, isStreaming, isWakingUp, error]);
-  useEffect(() => { if (variant === 'full') inputRef.current?.focus(); }, [variant]);
+  useEffect(() => {
+    if (variant !== 'full') return;
+    inputRef.current?.focus();
+    const focusComposer = () => inputRef.current?.focus();
+    window.addEventListener('portfolio:focus-chat', focusComposer);
+    return () => window.removeEventListener('portfolio:focus-chat', focusComposer);
+  }, [variant]);
 
   const submit = async (content = draft) => {
     if (!content.trim() || isStreaming) return;

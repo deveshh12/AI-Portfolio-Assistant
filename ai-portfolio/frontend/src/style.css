@@ -231,3 +231,15 @@ a { color:inherit; }
 @media (max-width:400px) { .portfolio-nav-right .portfolio-contact-link { display:none; }.portfolio-nav-right .match-nav-link { display:flex; min-height:32px; padding-inline:8px; font-size:8px; } }
 
 .profile-loading { min-height:100svh; padding:25vh 24px; display:grid; align-content:center; justify-items:center; text-align:center; }.profile-loading h1 { margin:18px 0 0; font:500 clamp(30px,5vw,48px)/1.1 'Space Grotesk',sans-serif; letter-spacing:-.06em; }.profile-loading p { max-width:480px; color:var(--muted); font-size:15px; line-height:1.7; }
+.site-credit { color:var(--quiet,#8c8998); font-size:11px; line-height:1.5; letter-spacing:0; }
+.site-credit a { display:inline-flex; gap:4px; align-items:center; color:var(--muted,#b8b5c3); text-decoration:underline; text-decoration-color:rgba(175,160,255,.38); text-underline-offset:3px; }
+.site-credit a:hover { color:var(--ink,#f4f1ff); text-decoration-color:currentColor; }
+.site-credit a:focus-visible { outline:2px solid #B9A5FF; outline-offset:3px; border-radius:2px; }
+.route-transition { min-height:100vh; }
+.footer-inner { flex-wrap:wrap; padding-top:12px; padding-bottom:12px; }
+.full-chat-footer,.match-page-footer,.footer { flex-wrap:wrap; }
+@media (max-width:760px) { .site-credit { flex-basis:100%; }.full-chat-footer .site-credit,.match-page-footer .site-credit { text-align:center; }.portfolio-footer .footer-inner { justify-content:center; text-align:center; }.portfolio-footer .footer-inner .site-credit { text-align:center; } }
+.route-loading-bar { width:clamp(180px,30vw,280px); height:3px; margin-top:18px; overflow:hidden; border-radius:99px; background:rgba(255,255,255,.08); }
+.route-loading-bar::after { display:block; width:45%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#7775F6,#B178F5); content:''; animation:route-loading 1s ease-in-out infinite alternate; }
+@keyframes route-loading { to { transform:translateX(125%); } }
+@media (prefers-reduced-motion:reduce) { .route-loading-bar::after { animation:none; } }

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight, Check, CircleAlert, Download, MessageCircle, Sparkles, X } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { analyzeJobFit, type MatchReport } from './api';
+import { SiteCredit } from '../SiteCredit';
 
 const MIN_LENGTH = 80;
 const MAX_LENGTH = 12000;
@@ -100,6 +101,6 @@ export default function MatchPage() {
           <button className="analyze-button" type="submit" disabled={isLoading || jobDescription.trim().length < MIN_LENGTH || jobDescription.length > MAX_LENGTH}>{isLoading ? <><span className="analyze-spinner" /> Analyzing fit…</> : <>Analyze Fit <ArrowUpRight size={16} /></>}</button>
         </form><div className="sample-divider"><span /> OR TRY A SAMPLE <span /></div><div className="sample-buttons">{samples.map((sample) => <button type="button" key={sample.label} onClick={() => void useSample(sample.description)} disabled={isLoading}><span>{sample.label}</span><ArrowUpRight size={14} /></button>)}</div></section></div>
     <section className="match-results-wrap">{isLoading && <ReportSkeleton />}{report && !isLoading && <MatchResults report={report} />}</section>
-    <footer className="match-page-footer"><Link to="/">FOLIO <span>PORTFOLIO</span></Link><span>PROFILE-GROUNDED ROLE ANALYSIS</span></footer>
+    <footer className="match-page-footer"><Link to="/">FOLIO <span>PORTFOLIO</span></Link><span>PROFILE-GROUNDED ROLE ANALYSIS</span><SiteCredit /></footer>
   </main>;
 }

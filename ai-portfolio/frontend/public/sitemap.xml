@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Replace YOUR-LIVE-DOMAIN after deployment URL is known. -->
+  <url><loc>https://YOUR-LIVE-DOMAIN/</loc></url>
+  <url><loc>https://YOUR-LIVE-DOMAIN/match</loc></url>
+  <url><loc>https://YOUR-LIVE-DOMAIN/styleguide</loc></url>
+</urlset>
