@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { ArrowUp, Check, Copy, Expand, RotateCcw, Sparkles, Square, Trash2, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useChat } from './useChat';
 
 const suggestions = [
@@ -19,6 +20,7 @@ export function ChatPanel({ variant = 'widget', onClose, onExpand, title, subtit
   avatarText?: string;
 }) {
   const { messages, isStreaming, isWakingUp, error, send, retry, stop, clear } = useChat();
+  const navigate = useNavigate();
   const [draft, setDraft] = useState('');
   const [copiedId, setCopiedId] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -33,6 +35,10 @@ export function ChatPanel({ variant = 'widget', onClose, onExpand, title, subtit
   const submit = async (content = draft) => {
     if (!content.trim() || isStreaming) return;
     setDraft('');
+    if (variant === 'hero') {
+      navigate('/chat', { state: { question: content.trim() } });
+      return;
+    }
     await send(content);
   };
   const copyMessage = async (id: string, content: string) => {
