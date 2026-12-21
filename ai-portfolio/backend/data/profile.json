@@ -2,19 +2,20 @@
   "name": "Devesh Sharma",
   "headline": "Full-Stack Developer | B.Tech CSE (2028), BIT Mesra",
   "summary": "Computer Science undergraduate with experience building and deploying full-stack web applications using React, Node.js, Express.js and MongoDB. Built payments-style systems with idempotent, transactional money movement, an immutable audit ledger and secure REST APIs.",
-  "location": "Ranchi, India",
+  "location": "India",
   "last_updated": "2026-12-21",
+  "resume_url": "https://drive.google.com/file/d/1gdqQrH79XW_DtW5psOLhNk8A6Yq5sozI/view?usp=sharing",
   "contact": {
     "email": "deveshs120205@gmail.com",
-    "linkedin": "[ADD URL]",
-    "github": "[ADD URL]",
-    "leetcode": "[ADD URL]"
+    "linkedin": "https://www.linkedin.com/in/devesh-sharma-48ba22343/",
+    "github": "https://github.com/deveshh12",
+    "leetcode": "https://leetcode.com/u/deveshh_12/"
   },
   "education": [
     {
       "degree": "B.Tech in Computer Science and Engineering",
       "institution": "Birla Institute of Technology, Mesra, Ranchi",
-      "cgpa": "9.06/10.0 through 4th semester, no backlogs",
+      "cgpa": "9.02/10.0 through 5th semester, no backlogs",
       "years": "Expected May 2028"
     }
   ],

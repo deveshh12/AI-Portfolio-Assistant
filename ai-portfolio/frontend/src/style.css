@@ -229,3 +229,5 @@ a { color:inherit; }
 .chat-panel-full .chat-composer textarea { margin-bottom:14px; }
 @media (max-width:560px) { .chat-composer { padding-left:14px; }.chat-composer textarea { margin-bottom:12px; }.composer-hint { left:18px; } }
 @media (max-width:400px) { .portfolio-nav-right .portfolio-contact-link { display:none; }.portfolio-nav-right .match-nav-link { display:flex; min-height:32px; padding-inline:8px; font-size:8px; } }
+
+.profile-loading { min-height:100svh; padding:25vh 24px; display:grid; align-content:center; justify-items:center; text-align:center; }.profile-loading h1 { margin:18px 0 0; font:500 clamp(30px,5vw,48px)/1.1 'Space Grotesk',sans-serif; letter-spacing:-.06em; }.profile-loading p { max-width:480px; color:var(--muted); font-size:15px; line-height:1.7; }

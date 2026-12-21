@@ -8,7 +8,7 @@ export interface Project {
 }
 export interface Experience { role: string; company: string; duration: string; achievements: string[] }
 export interface Profile {
-  name: string; headline: string; summary: string; location: string; last_updated: string;
+  name: string; headline: string; summary: string; location: string; last_updated: string; resume_url: string;
   contact: Contact; education: Education[]; skills: Skills; projects: Project[];
   experience: Experience[]; certifications: string[]; achievements: string[];
 }

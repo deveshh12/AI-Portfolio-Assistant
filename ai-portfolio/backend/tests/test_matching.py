@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app import matching as matching_module
 from app.main import app
+from app.profile_data import load_profile
 
 STRONG_JD = """Full-Stack Engineer. Build React and TypeScript interfaces, Node.js and Express REST APIs,
 and MongoDB-backed applications. Experience with authentication, secure APIs, transactional systems,
@@ -13,15 +14,17 @@ and idempotent operations is valuable. Portfolio projects count as experience; p
 POOR_JD = """Senior Java Platform Engineer requiring five years of professional experience with Spring Boot,
 Kubernetes, AWS, Kafka, distributed systems, and leading a backend team."""
 
+_PROJECT_NAME = load_profile().projects[0].name
+
 STRONG_RESULT = {
     "role_title": "Full-Stack Engineer",
     "overall_score": 84,
     "verdict": "Strong",
     "matched_skills": [
-        {"skill": "React", "evidence": "React.js is listed in frameworks and used in Ledgerly."},
-        {"skill": "Node.js and Express", "evidence": "Both are listed in frameworks and used in Ledgerly."},
-        {"skill": "MongoDB", "evidence": "MongoDB is listed in tools and used for Ledgerly transactions."},
-        {"skill": "Secure transactional APIs", "evidence": "Ledgerly uses JWT, bcrypt, transactions, and idempotency keys."},
+        {"skill": "React", "evidence": f"React.js is listed in frameworks and used in {_PROJECT_NAME}."},
+        {"skill": "Node.js and Express", "evidence": f"Both are listed in frameworks and used in {_PROJECT_NAME}."},
+        {"skill": "MongoDB", "evidence": f"MongoDB is listed in tools and used for {_PROJECT_NAME} transactions."},
+        {"skill": "Secure transactional APIs", "evidence": f"{_PROJECT_NAME} uses JWT, bcrypt, transactions, and idempotency keys."},
     ],
     "missing_skills": [{"skill": "TypeScript", "importance": "Medium"}],
     "strengths": ["Relevant full-stack projects demonstrate the main stack."],

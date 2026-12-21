@@ -75,5 +75,6 @@ async def health() -> dict[str, str]:
 
 @app.get("/api/profile", response_model=PublicProfile)
 async def get_profile() -> PublicProfile:
-    """Return profile content while keeping AI-only unknown-topic guidance private."""
-    return PublicProfile.model_validate(app.state.profile.model_dump(exclude={"unknown_topics"}))
+    """Return the latest validated profile while keeping AI-only guidance private."""
+    profile = load_profile()
+    return PublicProfile.model_validate(profile.model_dump(exclude={"unknown_topics"}))

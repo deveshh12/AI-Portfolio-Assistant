@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, BriefcaseBusiness, Code2, Download, ExternalLink, GraduationCap, MapPin, Moon, Sparkles, Sun } from 'lucide-react';
 import { fetchProfile } from './profile/api';
-import { fallbackProfile } from './profile/fallback';
 import type { Profile } from './profile/types';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChatPanel } from './chat/ChatPanel';
@@ -81,31 +80,32 @@ function ProjectCard({ project, index, total }: { project: Profile['projects'][n
 export default function PortfolioPage() {
   const { theme, toggle } = useTheme();
   const reduceMotion = useReducedMotion();
-  const [profile, setProfile] = useState<Profile>(fallbackProfile);
-  const [offline, setOffline] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileError, setProfileError] = useState(false);
   const [taglineIndex, setTaglineIndex] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    fetchProfile(controller.signal).then(setProfile).catch(() => { if (!controller.signal.aborted) setOffline(true); });
+    fetchProfile(controller.signal).then(setProfile).catch(() => { if (!controller.signal.aborted) setProfileError(true); });
     return () => controller.abort();
   }, []);
-  useEffect(() => { document.title = `${profile.name} — Portfolio`; }, [profile.name]);
+  useEffect(() => { document.title = profile ? `${profile.name} — Portfolio` : 'Portfolio'; }, [profile]);
   const taglines = useMemo(() => {
-    const stack = [...profile.skills.frameworks, ...profile.skills.languages].slice(0, 4);
-    return stack.length ? stack.map((skill) => `Building with ${skill}`) : ['Building useful things', 'Thoughtful by design', 'Always learning'];
-  }, [profile.skills.frameworks, profile.skills.languages]);
+    const stack = profile ? [...profile.skills.frameworks, ...profile.skills.languages].slice(0, 4) : [];
+    return stack.map((skill) => `Building with ${skill}`);
+  }, [profile]);
   useEffect(() => {
     if (reduceMotion || taglines.length < 2) return;
     const timer = window.setInterval(() => setTaglineIndex((value) => (value + 1) % taglines.length), 3000);
     return () => window.clearInterval(timer);
   }, [reduceMotion, taglines.length]);
-  const stats = deriveStats(profile);
+  const stats = profile ? deriveStats(profile) : [];
+
+  if (!profile) return <main className="profile-loading" aria-live="polite"><span className="p-eyebrow">{profileError ? 'PROFILE UNAVAILABLE' : 'LOADING PROFILE'}</span><h1>{profileError ? 'The portfolio data could not be loaded.' : 'Loading profile…'}</h1><p>{profileError ? 'Check that the backend is running, then refresh this page.' : 'Fetching the latest profile from the API.'}</p></main>;
 
   return <div className="portfolio-app" id="top"><PortfolioNav profile={profile} theme={theme} toggle={toggle} />
-    {offline && <div className="offline-note" role="status">Showing the offline preview. Profile data will load from the API when it’s available.</div>}
     <main>
       <section className="portfolio-hero"><div className="hero-mesh" aria-hidden="true"><div className="mesh-glow mesh-glow-a" /><div className="mesh-glow mesh-glow-b" /><div className="mesh-grid" /></div><div className="portfolio-container hero-container">
-        <Reveal className="portfolio-hero-content"><div className="availability"><span className="profile-pill">{profile.headline}</span><span className="hero-location"><MapPin size={13} />{profile.location}</span></div><h1>Hi, I’m<br /><span className="hero-name">{profile.name}<i>.</i></span></h1><div className="hero-role"><AnimatePresence mode="wait"><motion.span key={taglines[taglineIndex]} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -9 }} transition={{ duration: reduceMotion ? 0 : 0.32 }}>{taglines[taglineIndex]}.</motion.span></AnimatePresence></div><p className="portfolio-summary">{profile.summary}</p><div className="portfolio-hero-actions"><Link className="portfolio-button button-primary" to="/chat">Chat with my AI <Sparkles size={15} /></Link><a className="portfolio-button button-ghost" href="https://drive.google.com/file/d/1gdqQrH79XW_DtW5psOLhNk8A6Yq5sozI/view?usp=sharing" target="_blank" rel="noreferrer">Download resume <Download size={15} /></a></div><div className="hero-social-row"><SocialLinks profile={profile} /><span className="hero-social-caption">FIND ME AROUND THE WEB</span></div></Reveal>
+        <Reveal className="portfolio-hero-content"><div className="availability"><span className="profile-pill">{profile.headline}</span><span className="hero-location"><MapPin size={13} />{profile.location}</span></div><h1>Hi, I’m<br /><span className="hero-name">{profile.name}<i>.</i></span></h1><div className="hero-role"><AnimatePresence mode="wait"><motion.span key={taglines[taglineIndex]} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -9 }} transition={{ duration: reduceMotion ? 0 : 0.32 }}>{taglines[taglineIndex]}.</motion.span></AnimatePresence></div><p className="portfolio-summary">{profile.summary}</p><div className="portfolio-hero-actions"><Link className="portfolio-button button-primary" to="/chat">Chat with my AI <Sparkles size={15} /></Link>{hasUrl(profile.resume_url) && <a className="portfolio-button button-ghost" href={profile.resume_url} target="_blank" rel="noreferrer">Download resume <Download size={15} /></a>}</div><div className="hero-social-row"><SocialLinks profile={profile} /><span className="hero-social-caption">FIND ME AROUND THE WEB</span></div></Reveal>
         <Reveal delay={0.13} className="hero-chat-panel"><ChatPanel variant="hero" title={`Ask ${profile.name.split(' ')[0]}’s AI`} subtitle="Answers only from this profile" avatarText={profile.name.trim().slice(0, 1).toUpperCase()} /></Reveal>
         <a href="#about" className="scroll-cue" aria-label="Scroll to About"><span>SCROLL TO EXPLORE</span><ArrowDown size={14} /></a>
       </div><div className="portfolio-container hero-stats">{stats.map((stat, index) => <Reveal key={stat.label} delay={index * 0.06}><div className="hero-stat-card"><strong>{stat.value}</strong><span>{stat.label}</span></div></Reveal>)}</div></section>
@@ -121,7 +121,7 @@ export default function PortfolioPage() {
 
       <section className="portfolio-container hiring-cta"><div><span className="p-eyebrow">FOR RECRUITERS</span><h2>Hiring? See how I match <em>your role.</em></h2><p>Paste a job description to get an honest fit score, evidence, gaps, and useful follow-up questions.</p></div><Link className="portfolio-button button-primary" to="/match">Analyze job fit <ArrowUpRight size={16} /></Link></section>
       <section className="portfolio-section contact-section" id="contact"><div className="portfolio-container"><Reveal><div className="contact-panel"><div className="contact-decoration" aria-hidden="true"><div /><div /><div /></div><span className="p-eyebrow"><span>05</span> MAKE SOMETHING MATTER</span><h2>Have a good one<br />in <em>mind?</em></h2><p>I’m always up for a thoughtful conversation, a curious question, or a project worth caring about.</p><div className="contact-actions">{profile.contact.email && <a className="portfolio-button button-primary" href={`mailto:${profile.contact.email}`}>Say hello <ArrowUpRight size={15} /></a>}<SocialLinks profile={profile} /></div><span className="contact-mail">{profile.contact.email}</span></div></Reveal></div></section>
-    </main><footer className="portfolio-footer"><div className="portfolio-container footer-inner"><a className="portfolio-brand" href="#top"><span className="portfolio-monogram">{profile.name.slice(0, 1).toUpperCase()}</span><span>{profile.name.split(' ')[0]}<small>PORTFOLIO</small></span></a><span>Designed with curiosity. Built with care.</span><span>LAST UPDATED <b>{profile.last_updated}</b></span></div></footer>
+    </main><footer className="portfolio-footer"><div className="portfolio-container footer-inner"><a className="portfolio-brand" href="#top"><span className="portfolio-monogram">{profile.name.slice(0, 1).toUpperCase()}</span><span>{profile.name.split(' ')[0]}<small>PORTFOLIO</small></span></a><span>Designed with curiosity. Built with care.</span><span>Last updated <b>{profile.last_updated}</b></span></div></footer>
   </div>;
 }
 function LayersIcon() { return <span className="stacked-layers" aria-hidden="true"><span /><span /><span /></span>; }

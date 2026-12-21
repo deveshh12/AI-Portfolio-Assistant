@@ -48,6 +48,7 @@ class Profile(BaseModel):
     summary: str
     location: str
     last_updated: str
+    resume_url: str
     contact: Contact
     education: list[Education]
     skills: Skills
@@ -65,6 +66,7 @@ class PublicProfile(BaseModel):
     summary: str
     location: str
     last_updated: str
+    resume_url: str
     contact: Contact
     education: list[Education]
     skills: Skills
