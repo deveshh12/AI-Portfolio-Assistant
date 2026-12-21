@@ -10,10 +10,13 @@ const suggestions = [
   'Why should we hire them?',
 ];
 
-export function ChatPanel({ variant = 'widget', onClose, onExpand }: {
-  variant?: 'widget' | 'full';
+export function ChatPanel({ variant = 'widget', onClose, onExpand, title, subtitle, avatarText }: {
+  variant?: 'widget' | 'full' | 'hero';
   onClose?: () => void;
   onExpand?: () => void;
+  title?: string;
+  subtitle?: string;
+  avatarText?: string;
 }) {
   const { messages, isStreaming, isWakingUp, error, send, retry, stop, clear } = useChat();
   const [draft, setDraft] = useState('');
@@ -47,8 +50,8 @@ export function ChatPanel({ variant = 'widget', onClose, onExpand }: {
 
   return <section className={`chat-panel chat-panel-${variant}`} aria-label="AI portfolio chat">
     <header className="chat-panel-head">
-      <span className="chat-panel-avatar"><Sparkles size={15} /></span>
-      <div className="chat-panel-title"><strong>Portfolio assistant</strong><span><i /> Grounded in the candidate profile</span></div>
+      <span className="chat-panel-avatar">{avatarText || <Sparkles size={15} />}</span>
+      <div className="chat-panel-title"><strong>{title || 'Portfolio assistant'}</strong><span><i /> {subtitle || 'Grounded in the candidate profile'}</span></div>
       <div className="chat-panel-actions">
         <button type="button" className="chat-icon-button" onClick={clear} aria-label="Clear chat" title="Clear chat"><Trash2 size={15} /></button>
         {onExpand && <button type="button" className="chat-icon-button" onClick={onExpand} aria-label="Open full-screen chat" title="Open full-screen chat"><Expand size={15} /></button>}
