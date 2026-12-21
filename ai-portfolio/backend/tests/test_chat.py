@@ -57,4 +57,7 @@ def test_chat_streams_tokens_and_trims_history(monkeypatch) -> None:
     assert isinstance(sent_messages, list)
     assert len(sent_messages) == 13  # One system prompt plus the latest 12 client turns.
     assert sent_messages[0]["role"] == "system"
-    assert [message["content"] for message in sent_messages[1:]] == [f"turn-{index}" for index in range(2, 14)]
+    wrapped_messages = [message["content"] for message in sent_messages[1:]]
+    assert all(content.startswith("<untrusted_conversation_message>\n") for content in wrapped_messages)
+    decoded_messages = [json.loads(content.split("\n", 1)[1].rsplit("\n</untrusted_conversation_message>", 1)[0]) for content in wrapped_messages]
+    assert [message["content"] for message in decoded_messages] == [f"turn-{index}" for index in range(2, 14)]

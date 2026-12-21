@@ -1,13 +1,18 @@
 """Evidence-based job description matching backed by Groq JSON mode."""
 import os
+import logging
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ValidationError
+from starlette.responses import Response
 
 from app.profile_data import load_profile
 from app.prompt_builder import build_match_messages
+from app.logging_config import log_event
+from app.rate_limit import limiter
+from app.security import contains_obvious_prompt_injection
 
 router = APIRouter()
 GROQ_MATCH_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -15,7 +20,7 @@ GROQ_MATCH_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 class MatchRequest(BaseModel):
     """Job description provided for candidate matching."""
-    job_description: str = Field(min_length=1, max_length=20000)
+    job_description: str = Field(min_length=1, max_length=8000)
 
 
 class MatchedSkill(BaseModel):
@@ -59,6 +64,7 @@ async def request_groq_match(api_key: str, model: str, messages: list[dict[str, 
             response.raise_for_status()
             body = response.json()
     except (httpx.HTTPError, ValueError) as exc:
+        log_event(logging.WARNING, "groq.match_unreachable", endpoint="/api/match")
         raise HTTPException(status_code=502, detail="The Groq matching service could not complete the request.") from exc
     try:
         content = body["choices"][0]["message"]["content"]
@@ -91,13 +97,20 @@ async def generate_match(messages: list[dict[str, str]], api_key: str, model: st
 
 
 @router.post("/api/match", response_model=MatchResponse)
-async def match_job(request: MatchRequest) -> MatchResponse:
+@limiter.limit("15/minute")
+@limiter.limit("100/day")
+async def match_job(request: Request, response: Response, payload: MatchRequest) -> MatchResponse:
     """Compare a job description with evidence in the current portfolio profile."""
+    if contains_obvious_prompt_injection(payload.job_description):
+        log_event(logging.WARNING, "request.injection_rejected", endpoint="/api/match", input_length=len(payload.job_description), reason="instruction_override")
+        raise HTTPException(status_code=400, detail="This job description contains instruction-like text that cannot be processed.")
+
     api_key = os.getenv("GROQ_API_KEY", "").strip()
     model = os.getenv("GROQ_MODEL", "").strip()
     if not api_key:
         raise HTTPException(status_code=503, detail="GROQ_API_KEY is not configured on the backend.")
     if not model:
         raise HTTPException(status_code=503, detail="GROQ_MODEL is not configured on the backend.")
-    messages = build_match_messages(load_profile(), request.job_description)
+    log_event(logging.INFO, "match.request_accepted", endpoint="/api/match", job_length=len(payload.job_description))
+    messages = build_match_messages(load_profile(), payload.job_description)
     return await generate_match(messages, api_key, model)

@@ -57,7 +57,8 @@ def test_match_scores_distinguish_strong_and_poor_jobs(monkeypatch) -> None:
     async def fake_request(api_key: str, model: str, messages: list[dict[str, str]]) -> str:
         assert api_key == "test-key"
         assert model == "test-model"
-        job_data = json.loads(messages[1]["content"].split("\n", 1)[1])
+        job_block = messages[1]["content"].split("<untrusted_job_description>\n", 1)[1].split("\n</untrusted_job_description>", 1)[0]
+        job_data = json.loads(job_block)
         job = job_data["job_description"]
         captured_prompts.append(messages[0]["content"])
         result = STRONG_RESULT if "React" in job else POOR_RESULT

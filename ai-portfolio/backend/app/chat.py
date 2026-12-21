@@ -1,16 +1,20 @@
 """Streaming profile-grounded chat endpoint backed by Groq."""
 import json
+import logging
 import os
 from collections.abc import AsyncIterator
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from starlette.responses import StreamingResponse
 
+from app.logging_config import log_event
 from app.profile_data import load_profile
 from app.prompt_builder import build_system_prompt
+from app.rate_limit import limiter
+from app.security import contains_obvious_prompt_injection
 
 router = APIRouter()
 GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -19,12 +23,12 @@ GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 class ChatMessage(BaseModel):
     """A user or assistant turn supplied by the client."""
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=8000)
+    content: str = Field(min_length=1, max_length=4000)
 
 
 class ChatRequest(BaseModel):
     """Conversation history sent by the portfolio client."""
-    messages: list[ChatMessage] = Field(min_length=1, max_length=100)
+    messages: list[ChatMessage] = Field(min_length=1, max_length=50)
 
 
 async def open_groq_stream(
@@ -44,8 +48,10 @@ async def open_groq_stream(
         response = await client.send(request, stream=True)
     except httpx.HTTPError as exc:
         await client.aclose()
+        log_event(logging.WARNING, "groq.chat_unreachable", endpoint="/api/chat")
         raise HTTPException(status_code=502, detail="The Groq chat service could not be reached.") from exc
     if response.is_error:
+        log_event(logging.WARNING, "groq.chat_rejected", endpoint="/api/chat", status_code=response.status_code)
         await response.aread()
         await response.aclose()
         await client.aclose()
@@ -75,8 +81,15 @@ async def stream_sse_tokens(response: httpx.Response) -> AsyncIterator[str]:
 
 
 @router.post("/api/chat")
-async def chat(request: ChatRequest) -> StreamingResponse:
+@limiter.limit("15/minute")
+@limiter.limit("100/day")
+async def chat(request: Request, payload: ChatRequest) -> StreamingResponse:
     """Stream a profile-only assistant reply as server-sent events."""
+    for message in payload.messages:
+        if contains_obvious_prompt_injection(message.content):
+            log_event(logging.WARNING, "request.injection_rejected", endpoint="/api/chat", input_length=len(message.content), reason="instruction_override")
+            raise HTTPException(status_code=400, detail="This message contains instruction-like text that cannot be processed.")
+
     api_key = os.getenv("GROQ_API_KEY", "").strip()
     model = os.getenv("GROQ_MODEL", "").strip()
     if not api_key:
@@ -84,9 +97,15 @@ async def chat(request: ChatRequest) -> StreamingResponse:
     if not model:
         raise HTTPException(status_code=503, detail="GROQ_MODEL is not configured on the backend.")
 
+    log_event(logging.INFO, "chat.request_accepted", endpoint="/api/chat", message_count=len(payload.messages))
     profile = load_profile()
     messages = [{"role": "system", "content": build_system_prompt(profile)}]
-    messages.extend(message.model_dump() for message in request.messages[-12:])
+    messages.extend({
+        "role": message.role,
+        "content": "<untrusted_conversation_message>\n"
+        + json.dumps({"role": message.role, "content": message.content}, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+        + "\n</untrusted_conversation_message>",
+    } for message in payload.messages[-12:])
     client, response = await open_groq_stream(api_key, model, messages)
 
     async def events() -> AsyncIterator[str]:
